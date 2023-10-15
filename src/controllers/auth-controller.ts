@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken"
+import jwt, { JwtPayload, decode } from "jsonwebtoken"
 import UserModel from "../models/user.model"
 
 export const getUserFromToken = async (token: string) => {
@@ -24,17 +24,18 @@ export const createTokens = (userId: string) => {
 
     if (JWT_SECRET_KEY === undefined) {
         return null
-    }else{
+    }else{        
+        const accessExp = new Date().getTime() + (1000 * 60 * 10) // 10 mins
         const accessToken = jwt.sign(
             {
                 userId,
-                type: "ACCESS"
+                type: "ACCESS",
+                exp: accessExp,
             },
-            JWT_SECRET_KEY,
-            {
-                expiresIn: '10min'
-            }
+            JWT_SECRET_KEY
         );
+
+        const refreshExp = new Date().getTime() + (1000 * 60 * 30) // 30 mins
         const refreshToken = jwt.sign(
             {
                 userId,
@@ -44,9 +45,18 @@ export const createTokens = (userId: string) => {
             {
                 expiresIn: '30min'
             }
-        );
+        );        
 
-        return { accessToken, refreshToken }
+        return {
+            accessToken: {
+                token: accessToken,
+                expiration: accessExp
+            },
+            refreshToken: {
+                token: refreshToken,
+                expiration: refreshExp
+            }
+        }
     }
 }
 

@@ -15,8 +15,8 @@ router.get('/whoami', async (req, res) => {
     }else res.status(401).json({ message: "Token required" })
 })
 
-router.get('/refresh', async (req, res) => {
-    const { refreshToken } = req.cookies
+router.post('/refresh-tokens', async (req, res) => {    
+    const { refreshToken } = req.body
 
     if (refreshToken){
         const tokens = refreshTokens(refreshToken)
@@ -25,20 +25,15 @@ router.get('/refresh', async (req, res) => {
             const { accessToken } = tokens
             const newRefreshToken = tokens.refreshToken
 
-            res.cookie("accessToken", accessToken, {
-                secure: false,
-                maxAge: 10 * 60 * 1000 // 10 mins
+            res.json({
+                accessToken,
+                refreshToken: newRefreshToken,
             })
-            res.cookie("refreshToken", newRefreshToken, {
-                secure: false,
-                maxAge: 30 * 60 * 1000 // 30 mins
-            })
-            res.json({ accessToken, newRefreshToken })
         }
     }else res.status(401).json({ message: "Token required" })
 })
 
-router.post('/login', async (req, res) => {
+router.post('/login', async (req, res) => {    
     const { email, password } = req.body
 
     if (email && password) {
@@ -50,15 +45,6 @@ router.post('/login', async (req, res) => {
             if (!tokens) res.status(505).json({ message: "Error occured during creating the tokens" })
             else {
                 const { accessToken, refreshToken } = tokens
-                
-                res.cookie("accessToken", accessToken, {
-                    secure: false,
-                    maxAge: 0.5 * 60 * 1000 // 10 mins
-                })
-                res.cookie("refreshToken", refreshToken, {
-                    secure: false,
-                    maxAge: 30 * 60 * 1000 // 30 mins
-                })
                 res.json({ user, accessToken, refreshToken })
             }
 
@@ -67,9 +53,9 @@ router.post('/login', async (req, res) => {
 })
 
 router.post('/register', async (req, res) => {
-    const { email, password } = req.body;
+    const { displayName, email, password, profilePic } = req.body;
 
-    if (email && password){
+    if (displayName && email && password){
         const user = await UserModel.findOne({ email })
         if(user) res.status(400).json({ message: "Email already registered" })
         else{
@@ -77,13 +63,23 @@ router.post('/register', async (req, res) => {
             bcrypt.hash(password, SALT_ROUNDS)
                 .then(hash => {
                     const newUser = new UserModel({
-                        email: email,
+                        ...profilePic && { profilePic: profilePic },
+                        displayName,
+                        email,
                         password: hash,
                         posts: [],
                     })
                     newUser.save()
                         .then(user => {
-                            res.json({ user })
+                            res.json({
+                                user: {
+                                    id: user._id,
+                                    displayName: user.displayName,
+                                    email: user.email,
+                                    profilePic: user.profilePic,
+                                    posts: user.posts
+                                }
+                            })
                         })
                         .catch(err => {
                             res.status(505).json({ message: err })
@@ -93,7 +89,7 @@ router.post('/register', async (req, res) => {
                     res.status(505).json({ message: err })
                 })
         }
-    }else res.status(400).json({ message: "Username and password required" })
+    }else res.status(400).json({ message: "Display name, email and password required" })
 })
 
 export default router
