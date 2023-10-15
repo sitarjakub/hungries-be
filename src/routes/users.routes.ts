@@ -45,7 +45,16 @@ router.post('/login', async (req, res) => {
             if (!tokens) res.status(505).json({ message: "Error occured during creating the tokens" })
             else {
                 const { accessToken, refreshToken } = tokens
-                res.json({ user, accessToken, refreshToken })
+                res.json({
+                    user: {
+                        id: user._id,
+                        displayName: user.displayName,
+                        email: user.email,
+                        profilePic: user.profilePic,
+                        posts: user.posts,
+                    },
+                    accessToken, refreshToken
+                })
             }
 
         }
@@ -71,15 +80,22 @@ router.post('/register', async (req, res) => {
                     })
                     newUser.save()
                         .then(user => {
-                            res.json({
-                                user: {
-                                    id: user._id,
-                                    displayName: user.displayName,
-                                    email: user.email,
-                                    profilePic: user.profilePic,
-                                    posts: user.posts
-                                }
-                            })
+                            const tokens = createTokens(user._id.toString())
+
+                            if (!tokens) res.status(505).json({ message: "Error occured during creating the tokens" })
+                            else {
+                                const { accessToken, refreshToken } = tokens
+                                res.json({
+                                    accessToken, refreshToken,
+                                    user: {
+                                        id: user._id,
+                                        displayName: user.displayName,
+                                        email: user.email,
+                                        profilePic: user.profilePic,
+                                        posts: user.posts
+                                    }
+                                })
+                            }
                         })
                         .catch(err => {
                             res.status(505).json({ message: err })
