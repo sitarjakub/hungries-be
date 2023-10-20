@@ -6,7 +6,18 @@ import UserModel from "../models/user.model"
 const router = express.Router()
 
 router.get('/', async (req, res) => {
-    const posts = await PostModel.find({}).exec()
+    const { ingredients, author } = req.query
+    
+    const posts = await PostModel.find({
+        ...ingredients !== undefined && ingredients !== '' && {
+            ingredients: {
+                $all: ingredients.toString().split(',')
+            }
+        },
+        ...author !== undefined && author !== '' && {
+            'author.id': { $gte: author }
+        }
+    }).exec()
 
     if (posts){
         res.status(200).json({
