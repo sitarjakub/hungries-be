@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser'
 
 import posts from './routes/posts.routes'
 import users from './routes/users.routes'
+import ingredients from './routes/ingredients.route'
 
 dotenv.config()
 
@@ -19,6 +20,7 @@ app.use(cookieParser())
 
 app.use('/posts', posts)
 app.use('/users', users)
+app.use('/ingredients', ingredients)
 
 mongoose.connect(dbURL)
   .then(() => {
