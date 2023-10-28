@@ -1,18 +1,23 @@
-import express from "express"
-import PostModel from "../models/post.model"
-import { AuthMiddleware } from "../middleware/auth.middleware"
-import UserModel from "../models/user.model"
+import express from 'express'
+import PostModel from '../models/post.model'
+import { AuthMiddleware } from '../middleware/auth.middleware'
+import UserModel from '../models/user.model'
 import fs from 'fs'
-import multer from "multer"
-import path from "path";
+import multer from 'multer'
+import path from 'path'
 
 const fileStorage = multer.diskStorage({
     destination: (_, __, cb) => {
         cb(null, path.join(__dirname, '../../public/storage/posts'))
     },
     filename: (req, file, cb) => {
-        cb(null, `${req.params.id ?? Date.now().toString()}.${file.originalname.split('.').at(-1)}`);
-    }
+        cb(
+            null,
+            `${req.params.id ?? Date.now().toString()}.${file.originalname
+                .split('.')
+                .at(-1)}`
+        )
+    },
 })
 const upload = multer({ storage: fileStorage })
 const router = express.Router()
@@ -21,70 +26,77 @@ router.use(AuthMiddleware)
 
 router.get('/', async (req, res) => {
     const { ingredients, author } = req.query
-    
+
     const posts = await PostModel.find({
-        ...ingredients !== undefined && ingredients !== '' && {
-            ingredients: {
-                $all: ingredients.toString().split(',')
-            }
-        },
-        ...author !== undefined && author !== '' && {
-            'author.id': { $gte: author }
-        }
+        ...(ingredients !== undefined &&
+            ingredients !== '' && {
+                ingredients: {
+                    $all: ingredients.toString().split(','),
+                },
+            }),
+        ...(author !== undefined &&
+            author !== '' && {
+                'author.id': { $gte: author },
+            }),
     }).exec()
 
-    if (posts){
+    if (posts) {
         res.status(200).json({
-            posts: posts
+            posts: posts,
         })
-    }else{
+    } else {
         res.status(404).json({
-            message: "No results"
+            message: 'No results',
         })
     }
 })
 
 router.post('/', async (req, res) => {
-    const data = req.body;
+    const data = req.body
     const userId = res.locals.userId
-    
-    if(userId && data.name && data.ingredients){
+
+    if (userId && data.name && data.ingredients) {
         const user = await UserModel.findById(userId)
-        if(user){
+        if (user) {
             const newPost = new PostModel({
                 name: data.name,
                 ingredients: data.ingredients,
                 description: data.description,
                 author: {
                     id: user._id.toString(),
-                    displayName: user.displayName
+                    displayName: user.displayName,
                 },
                 likes: [],
                 comments: [],
             })
-            newPost.save()
-                .then(post => {
+            newPost
+                .save()
+                .then((post) => {
                     user.posts = [...user.posts, post._id.toString()]
                     user.save()
                         .then(() => {
-                            if(data.photo) {
-                                fs.rename(data.photo.path, '../../public/storage/test.jpg', function(err) {
-                                    if ( err ) console.log('ERROR: ' + err);
-                                });
+                            if (data.photo) {
+                                fs.rename(
+                                    data.photo.path,
+                                    '../../public/storage/test.jpg',
+                                    function (err) {
+                                        if (err) console.log('ERROR: ' + err)
+                                    }
+                                )
                             }
                             res.json({ post: post })
                         })
-                        .catch(err => {
+                        .catch((err) => {
                             res.status(500).json({ message: err })
                         })
                 })
-                .catch(err => {
+                .catch((err) => {
                     res.status(500).json({ message: err })
                 })
-        }else res.status(500).json({ message: "User not found" })
+        } else res.status(500).json({ message: 'User not found' })
     } else {
         res.status(401).json({
-            message: "Name and ingredients required"
+            message: 'Name and ingredients required',
         })
     }
 })
@@ -92,30 +104,31 @@ router.post('/', async (req, res) => {
 router.get('/:id/photo', (req, res) => {
     PostModel.findById(req.params.id)
         .then((post) => {
-            if(post && post.imagePath) {
+            if (post && post.imagePath) {
                 res.sendFile(post.imagePath)
             } else {
-                res.status(404).json({ message: "Image not found" })
+                res.status(404).json({ message: 'Image not found' })
             }
         })
         .catch((err) => {
-            res.status(404).json({ message: err.message ?? "Post not found" })
+            res.status(404).json({ message: err.message ?? 'Post not found' })
         })
 })
 
 router.post('/:id', upload.single('upload'), (req, res) => {
     if (req.file) {
         PostModel.findByIdAndUpdate(req.params.id, {
-            imagePath: req.file.path
+            imagePath: req.file.path,
         })
             .then((newPost) => {
                 res.json({ post: newPost })
             })
             .catch((err) => {
-                res.status(500).json({ message: err.message ?? "Error occurred when saving post" })
+                res.status(500).json({
+                    message: err.message ?? 'Error occurred when saving post',
+                })
             })
-    }
-    else res.status(400).json({ message: "No file sent" })
+    } else res.status(400).json({ message: 'No file sent' })
 })
 
 export default router

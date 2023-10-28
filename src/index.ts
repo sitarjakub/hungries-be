@@ -11,7 +11,7 @@ dotenv.config()
 
 const app: Express = express()
 const port = process.env.PORT ?? 3100
-const dbURL = process.env.MONGO_URL ?? ""
+const dbURL = process.env.MONGO_URL ?? ''
 
 app.use(express.json())
 app.use(cors())
@@ -20,13 +20,16 @@ app.use('/posts', posts)
 app.use('/users', users)
 app.use('/ingredients', ingredients)
 
-mongoose.connect(dbURL)
-  .then(() => {
-    console.log(`⚡️[server]: Connected to db`)
-    app.listen(port, () => {
-      console.log(`⚡️[server]: Server is running at http://localhost:${port}`)
+mongoose
+    .connect(dbURL)
+    .then(() => {
+        console.log(`⚡️[server]: Connected to db`)
+        app.listen(port, () => {
+            console.log(
+                `⚡️[server]: Server is running at http://localhost:${port}`
+            )
+        })
     })
-  })
-  .catch(err => {
-    console.error(err)
-  })
+    .catch((err) => {
+        console.error(err)
+    })

@@ -1,6 +1,6 @@
 export enum TokenType {
-    access = "ACCESS",
-    refresh = "REFRESH",
+    access = 'ACCESS',
+    refresh = 'REFRESH',
 }
 
 export interface IDecodedToken {
