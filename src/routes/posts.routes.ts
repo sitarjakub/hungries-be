@@ -131,4 +131,46 @@ router.post('/:id', upload.single('upload'), (req, res) => {
     } else res.status(400).json({ message: 'No file sent' })
 })
 
+router.post('/:id/comments', (req, res) => {
+    const userId = res.locals.userId
+    const { content } = req.body
+    if (userId && content) {
+        UserModel.findById(userId)
+            .then((user) => {
+                if (user === null)
+                    return res.status(500).json({ message: 'User not found' })
+                PostModel.findByIdAndUpdate(
+                    req.params.id,
+                    {
+                        $push: {
+                            comments: {
+                                author: {
+                                    _id: user._id,
+                                    displayName: user.displayName ?? 'Unknown',
+                                },
+                                content: content,
+                            },
+                        },
+                    },
+                    { new: true }
+                )
+                    .then((post) => {
+                        if (post === null)
+                            return res.status(500).json({
+                                message: 'Error occurred when saving comment',
+                            })
+                        res.json(post.comments.at(-1))
+                    })
+                    .catch(() => {
+                        res.status(500).json({
+                            message: 'Error occurred when saving comment',
+                        })
+                    })
+            })
+            .catch(() => {
+                res.status(500).json({ message: 'User not found' })
+            })
+    } else res.status(401).json({ message: 'User not found' })
+})
+
 export default router

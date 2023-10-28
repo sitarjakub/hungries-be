@@ -1,18 +1,16 @@
 import { Schema, model } from 'mongoose'
 
-const AuthorSchema = new Schema({
-    id: { type: String, required: true },
-    displayName: { type: String, required: true },
-})
+const AuthorSchema = new Schema(
+    {
+        _id: { type: String, required: true },
+        displayName: { type: String, required: true },
+    },
+    { _id: false }
+)
 
 const CommentSchema = new Schema({
-    id: {
-        type: Schema.Types.ObjectId,
-        index: true,
-        required: true,
-        auto: true,
-    },
     author: { type: AuthorSchema, required: true },
+    content: { type: String, required: true },
 })
 
 const PostSchema = new Schema(
