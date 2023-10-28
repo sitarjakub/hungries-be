@@ -18,6 +18,7 @@ const CommentSchema = new Schema({
 const PostSchema = new Schema({
     name: { type: String, required: true },
     author: { type: AuthorSchema, required: true },
+    imagePath: { type: String, required: false },
     ingredients: { type: [String], required: true },
     description: { type: String, required: false },
     likes: { type: [String], required: true },

@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken"
 import { IDecodedToken, TokenType } from "../services/token.interface";
 
 export const AuthMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (req.method === "GET") return next()
     try {
         const { JWT_SECRET_KEY } = process.env
         if(JWT_SECRET_KEY){

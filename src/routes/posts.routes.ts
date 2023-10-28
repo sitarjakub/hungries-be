@@ -2,8 +2,22 @@ import express from "express"
 import PostModel from "../models/post.model"
 import { AuthMiddleware } from "../middleware/auth.middleware"
 import UserModel from "../models/user.model"
+import fs from 'fs'
+import multer from "multer"
+import path from "path";
 
+const fileStorage = multer.diskStorage({
+    destination: (_, __, cb) => {
+        cb(null, path.join(__dirname, '../../public/storage/posts'))
+    },
+    filename: (req, file, cb) => {
+        cb(null, `${req.params.id ?? Date.now().toString()}.${file.originalname.split('.').at(-1)}`);
+    }
+})
+const upload = multer({ storage: fileStorage })
 const router = express.Router()
+
+router.use(AuthMiddleware)
 
 router.get('/', async (req, res) => {
     const { ingredients, author } = req.query
@@ -30,7 +44,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.post('/', AuthMiddleware, async (req, res) => {
+router.post('/', async (req, res) => {
     const data = req.body;
     const userId = res.locals.userId
     
@@ -53,6 +67,11 @@ router.post('/', AuthMiddleware, async (req, res) => {
                     user.posts = [...user.posts, post._id.toString()]
                     user.save()
                         .then(() => {
+                            if(data.photo) {
+                                fs.rename(data.photo.path, '../../public/storage/test.jpg', function(err) {
+                                    if ( err ) console.log('ERROR: ' + err);
+                                });
+                            }
                             res.json({ post: post })
                         })
                         .catch(err => {
@@ -68,6 +87,35 @@ router.post('/', AuthMiddleware, async (req, res) => {
             message: "Name and ingredients required"
         })
     }
+})
+
+router.get('/:id/photo', (req, res) => {
+    PostModel.findById(req.params.id)
+        .then((post) => {
+            if(post && post.imagePath) {
+                res.sendFile(post.imagePath)
+            } else {
+                res.status(404).json({ message: "Image not found" })
+            }
+        })
+        .catch((err) => {
+            res.status(404).json({ message: err.message ?? "Post not found" })
+        })
+})
+
+router.post('/:id', upload.single('upload'), (req, res) => {
+    if (req.file) {
+        PostModel.findByIdAndUpdate(req.params.id, {
+            imagePath: req.file.path
+        })
+            .then((newPost) => {
+                res.json({ post: newPost })
+            })
+            .catch((err) => {
+                res.status(500).json({ message: err.message ?? "Error occurred when saving post" })
+            })
+    }
+    else res.status(400).json({ message: "No file sent" })
 })
 
 export default router
