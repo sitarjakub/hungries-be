@@ -2,8 +2,13 @@ import express from 'express'
 import UserModel from '../models/user.model'
 import bcrypt from 'bcrypt'
 import { TokenService } from '../services/token.service'
+import multer from 'multer'
+import path from 'path'
+import { AuthMiddleware } from '../middleware/auth.middleware'
+import fs from 'fs'
 
 const router = express.Router()
+const upload = multer()
 
 router.get('/whoami', async (req, res) => {
     const { authorization } = req.headers
@@ -15,13 +20,11 @@ router.get('/whoami', async (req, res) => {
         if (!user) res.status(505).json({ message: 'User not found' })
         else
             res.json({
-                user: {
-                    id: user._id,
-                    displayName: user.displayName,
-                    email: user.email,
-                    profilePic: user.profilePic,
-                    posts: user.posts,
-                },
+                id: user._id,
+                displayName: user.displayName,
+                email: user.email,
+                profilePic: user.profilePic,
+                posts: user.posts,
             })
     } else res.status(401).json({ message: 'Token required' })
 })
@@ -134,6 +137,31 @@ router.post('/register', async (req, res) => {
         res.status(400).json({
             message: 'Display name, email and password required',
         })
+})
+
+router.use(AuthMiddleware)
+router.post('/:id/profile-picture', upload.single('upload'), (req, res) => {
+    const userId = res.locals.userId
+    const profilePic = req.file
+    if (userId && profilePic) {
+        fs.copyFile(
+            profilePic.path,
+            path.join(
+                __dirname,
+                `../../public/storage/users/${userId}.${profilePic.filename
+                    .split('.')
+                    .at(-1)}`
+            ),
+            (err) => {
+                if (err)
+                    return res
+                        .status(500)
+                        .json({ message: 'Error occurred when saving file' })
+                else res.json({ message: 'File saved' })
+            }
+        )
+    }
+    res.status(400).json({ message: 'Profile picture or token missing' })
 })
 
 export default router
