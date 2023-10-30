@@ -139,29 +139,61 @@ router.post('/register', async (req, res) => {
         })
 })
 
+router.get('/:id/profile-picture', (req, res) => {
+    UserModel.findById(req.params.id)
+        .then((user) => {
+            if (user && user.profilePic) {
+                res.sendFile(user.profilePic)
+            } else {
+                res.status(404).json({ message: 'Image not found' })
+            }
+        })
+        .catch((err) =>
+            res.status(500).json({ message: err.message ?? 'User not found' })
+        )
+})
+
 router.use(AuthMiddleware)
 router.post('/:id/profile-picture', upload.single('upload'), (req, res) => {
     const userId = res.locals.userId
     const profilePic = req.file
-    if (userId && profilePic) {
-        fs.copyFile(
-            profilePic.path,
+    if (req.params.id === userId && profilePic) {
+        fs.writeFile(
             path.join(
                 __dirname,
-                `../../public/storage/users/${userId}.${profilePic.filename
+                `../../public/storage/users/${userId}.${profilePic.originalname
                     .split('.')
                     .at(-1)}`
             ),
+            profilePic.buffer,
             (err) => {
                 if (err)
                     return res
                         .status(500)
                         .json({ message: 'Error occurred when saving file' })
-                else res.json({ message: 'File saved' })
+                else {
+                    UserModel.findByIdAndUpdate(userId, {
+                        profilePic: path.join(
+                            __dirname,
+                            `../../public/storage/users/${userId}.${profilePic.originalname
+                                .split('.')
+                                .at(-1)}`
+                        ),
+                    })
+                        .then((newUser) => {
+                            res.json(newUser)
+                        })
+                        .catch((err) => {
+                            res.json({
+                                message:
+                                    err.message ??
+                                    'Error while saving photo location',
+                            })
+                        })
+                }
             }
         )
-    }
-    res.status(400).json({ message: 'Profile picture or token missing' })
+    } else res.status(400).json({ message: 'Profile picture or token missing' })
 })
 
 export default router
