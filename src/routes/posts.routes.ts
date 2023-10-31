@@ -1,5 +1,6 @@
 import express from 'express'
 import PostModel from '../models/post.model'
+import PostSchema from '../models/post.model'
 import { AuthMiddleware } from '../middleware/auth.middleware'
 import UserModel from '../models/user.model'
 import fs from 'fs'
@@ -171,6 +172,32 @@ router.post('/:id/comments', (req, res) => {
                 res.status(500).json({ message: 'User not found' })
             })
     } else res.status(401).json({ message: 'User not found' })
+})
+
+router.post('/:id/like', (req, res) => {
+    const userId = res.locals.userId
+    PostSchema.findById(req.params.id)
+        .then((post) => {
+            if (post === null)
+                return res.status(500).json({ message: 'Post not found' })
+
+            post.likes.includes(userId)
+                ? (post.likes = post.likes.filter((i) => i !== userId))
+                : post.likes.push(userId)
+
+            post.save()
+                .then((newPost) => {
+                    res.json(newPost)
+                })
+                .catch((err) => {
+                    res.status(500).json({
+                        message: err.message ?? "Post couldn't save",
+                    })
+                })
+        })
+        .catch((err) => {
+            res.status(500).json({ message: err.message ?? 'Post not found' })
+        })
 })
 
 export default router

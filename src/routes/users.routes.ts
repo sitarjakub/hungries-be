@@ -172,14 +172,18 @@ router.post('/:id/profile-picture', upload.single('upload'), (req, res) => {
                         .status(500)
                         .json({ message: 'Error occurred when saving file' })
                 else {
-                    UserModel.findByIdAndUpdate(userId, {
-                        profilePic: path.join(
-                            __dirname,
-                            `../../public/storage/users/${userId}.${profilePic.originalname
-                                .split('.')
-                                .at(-1)}`
-                        ),
-                    })
+                    UserModel.findByIdAndUpdate(
+                        userId,
+                        {
+                            profilePic: path.join(
+                                __dirname,
+                                `../../public/storage/users/${userId}.${profilePic.originalname
+                                    .split('.')
+                                    .at(-1)}`
+                            ),
+                        },
+                        { new: true }
+                    )
                         .then((newUser) => {
                             res.json(newUser)
                         })
