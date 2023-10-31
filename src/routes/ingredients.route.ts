@@ -9,8 +9,8 @@ router.get('/', async (req, res) => {
 
     const ingredients = await IngredientModel.find({
         ...(filter !== undefined &&
-            filter === '' && {
-                name: { $regex: filter },
+            filter !== '' && {
+                name: { $regex: filter, $options: 'i' },
             }),
     })
         .limit(10)

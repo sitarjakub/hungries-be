@@ -149,7 +149,7 @@ router.post('/:id/comments', (req, res) => {
                                 author: {
                                     _id: user._id,
                                     displayName: user.displayName ?? 'Unknown',
-                                    profilePic: user.profilePic !== undefined
+                                    profilePic: user.profilePic !== undefined,
                                 },
                                 content: content,
                             },
