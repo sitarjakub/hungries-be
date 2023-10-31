@@ -66,6 +66,7 @@ router.post('/', async (req, res) => {
                 author: {
                     id: user._id.toString(),
                     displayName: user.displayName,
+                    profilePic: user.profilePic !== undefined,
                 },
                 likes: [],
                 comments: [],
@@ -116,7 +117,7 @@ router.get('/:id/photo', (req, res) => {
         })
 })
 
-router.post('/:id', upload.single('upload'), (req, res) => {
+router.post('/:id/photo', upload.single('upload'), (req, res) => {
     if (req.file) {
         PostModel.findByIdAndUpdate(req.params.id, {
             imagePath: req.file.path,
@@ -148,6 +149,7 @@ router.post('/:id/comments', (req, res) => {
                                 author: {
                                     _id: user._id,
                                     displayName: user.displayName ?? 'Unknown',
+                                    profilePic: user.profilePic !== undefined
                                 },
                                 content: content,
                             },

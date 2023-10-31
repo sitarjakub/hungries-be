@@ -4,6 +4,7 @@ const AuthorSchema = new Schema(
     {
         _id: { type: String, required: true },
         displayName: { type: String, required: true },
+        profilePic: { type: Boolean, required: true },
     },
     { _id: false }
 )
