@@ -200,4 +200,29 @@ router.post('/:id/like', (req, res) => {
         })
 })
 
+router.delete('/:id', (req, res) => {
+    const userId = res.locals.userId
+    PostSchema.findById(req.params.id)
+        .then((post) => {
+            if (post === null)
+                return res.status(404).json({ message: 'Post not found' })
+            if (post.author._id !== userId)
+                return res.status(401).json({ message: "You're not an author" })
+
+            post.deleteOne()
+                .then(() => {
+                    res.json({ message: 'Post deleted' })
+                })
+                .catch((err) => {
+                    res.status(500).json({
+                        message:
+                            err.message ?? 'Error occurred when deleting post',
+                    })
+                })
+        })
+        .catch((err) => {
+            res.status(500).json({ message: err.message ?? 'Post not found' })
+        })
+})
+
 export default router
