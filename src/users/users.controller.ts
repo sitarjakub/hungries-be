@@ -3,6 +3,7 @@ import { UsersService } from './users.service'
 import { CreateUserDto } from './dto/create-user.dto'
 import { LoginDto } from './dto/login.dto'
 import { AuthGuard } from '../auth/auth.guard'
+import { UserID } from '../auth/auth.decorator'
 
 @Controller('users')
 export class UsersController {
@@ -20,7 +21,7 @@ export class UsersController {
 
   @UseGuards(AuthGuard)
   @Get('refresh-token')
-  async refreshToken() {
-    return this.usersService.refreshToken()
+  async refreshToken(@UserID() userId: string) {
+    return this.usersService.refreshToken(userId)
   }
 }

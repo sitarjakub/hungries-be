@@ -9,7 +9,6 @@ import { Model } from 'mongoose'
 import { CreateUserDto } from './dto/create-user.dto'
 import { AuthService } from '../auth/auth.service'
 import { LoginDto } from './dto/login.dto'
-import { request } from 'express'
 
 @Injectable()
 export class UsersService {
@@ -53,8 +52,8 @@ export class UsersService {
     return { user, token }
   }
 
-  async refreshToken() {
-    const token = await this.authService.createToken(request.get('userId'))
+  async refreshToken(userId: string) {
+    const token = await this.authService.createToken(userId)
     return { token }
   }
 }
