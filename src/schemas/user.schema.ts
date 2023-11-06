@@ -1,21 +1,21 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
+import { HydratedDocument } from 'mongoose'
 
-export type UserDocument = HydratedDocument<User>;
+export type UserDocument = HydratedDocument<User>
 
 @Schema()
 export class User {
   @Prop()
-  email: string;
+  email: string
 
   @Prop()
-  password: string;
+  password: string
 
   @Prop()
-  displayName: string;
+  displayName: string
 
   @Prop()
-  posts: string[];
+  posts: string[]
 }
 
-export const UserSchema = SchemaFactory.createForClass(User);
+export const UserSchema = SchemaFactory.createForClass(User)

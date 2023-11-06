@@ -1,4 +1,46 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { InjectModel } from '@nestjs/mongoose'
+import { User } from '../schemas/user.schema'
+import { Model } from 'mongoose'
+import { CreateUserDto } from './dto/create-user.dto'
+import { AuthService } from '../auth/auth.service'
+import { LoginDto } from './dto/login.dto'
 
 @Injectable()
-export class UsersService {}
+export class UsersService {
+  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+  async findUserByEmail(email: string) {
+    return this.userModel.findOne({ email })
+  }
+  async registerUser(createUserDto: CreateUserDto) {
+    const hashedPassword = await AuthService.hashPassword(
+      createUserDto.password,
+    )
+    if (!hashedPassword) {
+      throw new InternalServerErrorException()
+    }
+
+    const createdUser = new this.userModel({
+      email: createUserDto.email,
+      password: hashedPassword,
+      displayName: createUserDto.displayName,
+      posts: [],
+    })
+    return await createdUser.save()
+  }
+
+  async login(loginDto: LoginDto) {
+    const user = await this.findUserByEmail(loginDto.email)
+    if (
+      !user ||
+      !(await AuthService.comparePasswords(loginDto.password, user.password))
+    ) {
+      throw new UnauthorizedException('Wrong credentials')
+    }
+    return user
+  }
+}
