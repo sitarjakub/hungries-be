@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module'
 import 'dotenv/config'
 import * as process from 'process'
 import { ConfigModule } from '@nestjs/config'
+import { AuthModule } from './auth/auth.module'
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ConfigModule } from '@nestjs/config'
     }),
     MongooseModule.forRoot(process.env.MONGO_URI),
     UsersModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

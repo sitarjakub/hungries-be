@@ -12,7 +12,10 @@ import { LoginDto } from './dto/login.dto'
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+  constructor(
+    @InjectModel(User.name) private userModel: Model<User>,
+    private authService: AuthService,
+  ) {}
   async findUserByEmail(email: string) {
     return this.userModel.findOne({ email })
   }
@@ -30,7 +33,10 @@ export class UsersService {
       displayName: createUserDto.displayName,
       posts: [],
     })
-    return await createdUser.save()
+    const user = await createdUser.save()
+    const token = await this.authService.createToken(user.id)
+
+    return { user, token }
   }
 
   async login(loginDto: LoginDto) {
@@ -41,6 +47,8 @@ export class UsersService {
     ) {
       throw new UnauthorizedException('Wrong credentials')
     }
-    return user
+
+    const token = await this.authService.createToken(user.id)
+    return { user, token }
   }
 }
