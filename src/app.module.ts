@@ -8,6 +8,7 @@ import * as process from 'process'
 import { ConfigModule } from '@nestjs/config'
 import { AuthModule } from './auth/auth.module'
 import { PostsModule } from './posts/posts.module'
+import { IngredientsModule } from './ingredients/ingredients.module'
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PostsModule } from './posts/posts.module'
     UsersModule,
     AuthModule,
     PostsModule,
+    IngredientsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
