@@ -1,6 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import mongoose, { HydratedDocument } from 'mongoose'
-import { User } from './user.schema'
 
 export type PostDocument = HydratedDocument<Post>
 
@@ -16,10 +15,10 @@ export class Post {
   ingredients: string[]
 
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  author: User
+  author: string
 
   @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }] })
-  likes: User[]
+  likes: string[]
 }
 
 export const PostSchema = SchemaFactory.createForClass(Post)

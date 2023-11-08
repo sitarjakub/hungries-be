@@ -49,4 +49,14 @@ export class PostsService {
 
     return { posts }
   }
+
+  async delete(postId: string, userId: string) {
+    const post = await this.postModel.findById(postId)
+
+    if (!post) throw new BadRequestException(`Post ${postId} not found`)
+    if (post.author.toString() !== userId)
+      throw new UnauthorizedException('You are not the author')
+
+    return post.deleteOne()
+  }
 }

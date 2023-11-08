@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
 import { IngredientsService } from './ingredients.service'
@@ -14,5 +14,10 @@ export class IngredientsController {
     @UserID() userId: string,
   ) {
     return this.ingredientsService.create(createIngredientDto, userId)
+  }
+
+  @Get()
+  async find(@Query('filter') filter?: string) {
+    return this.ingredientsService.find(filter)
   }
 }

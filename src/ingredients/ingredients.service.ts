@@ -24,4 +24,13 @@ export class IngredientsService {
 
     return await createdPost.save()
   }
+
+  async find(filter?: string) {
+    return this.ingredientModel.find({
+      ...(filter &&
+        filter !== '' && {
+          value: { $regex: filter, $options: 'i' },
+        }),
+    })
+  }
 }

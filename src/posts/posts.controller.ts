@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common'
 import { PostsService } from './posts.service'
 import { CreatePostDto } from './dto/create-post.dto'
 import { AuthGuard } from '../auth/auth.guard'
@@ -14,8 +23,17 @@ export class PostsController {
     return this.postsService.create(createPostDto, userId)
   }
 
+  @UseGuards(AuthGuard)
+  @Delete(':id')
+  async delete(@Param('id') postId: string, @UserID() userId: string) {
+    return this.postsService.delete(postId, userId)
+  }
+
   @Get()
-  async get(@Query('ingredients') ingredients, @Query('author') authorId) {
+  async get(
+    @Query('ingredients') ingredients?: string,
+    @Query('author') authorId?: string,
+  ) {
     return this.postsService.get(
       ingredients !== undefined ? ingredients.split(',') : undefined,
       authorId,
