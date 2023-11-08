@@ -6,9 +6,7 @@ import { AuthService } from './auth.service'
 @Module({
   imports: [
     JwtModule.register({
-      global: true,
-      secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '10min' },
+      secret: process.env.ACCESS_SECRET,
     }),
   ],
   providers: [AuthService],

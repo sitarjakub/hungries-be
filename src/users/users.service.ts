@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   UnauthorizedException,
@@ -17,7 +18,7 @@ export class UsersService {
     private authService: AuthService,
   ) {}
   async findUserByEmail(email: string) {
-    return this.userModel.findOne({ email })
+    return this.userModel.findOne({ email }).exec()
   }
   async registerUser(createUserDto: CreateUserDto) {
     const hashedPassword = await AuthService.hashPassword(
@@ -34,9 +35,11 @@ export class UsersService {
       posts: [],
     })
     const user = await createdUser.save()
-    const token = await this.authService.createToken(user.id)
+    const { accessToken, refreshToken } = await this.authService.createTokens(
+      user.id,
+    )
 
-    return { user, token }
+    return { user, accessToken, refreshToken }
   }
 
   async login(loginDto: LoginDto) {
@@ -48,12 +51,20 @@ export class UsersService {
       throw new UnauthorizedException('Wrong credentials')
     }
 
-    const token = await this.authService.createToken(user.id)
-    return { user, token }
+    const { accessToken, refreshToken } = await this.authService.createTokens(
+      user.id,
+    )
+    return { user, accessToken, refreshToken }
   }
 
-  async refreshToken(userId: string) {
-    const token = await this.authService.createToken(userId)
+  async refreshTokens(userId: string) {
+    const token = await this.authService.createTokens(userId)
     return { token }
+  }
+
+  async whoami(userId: string) {
+    const user = await this.userModel.findById(userId)
+    if (!user) throw new BadRequestException(`User ${userId} not found`)
+    return user
   }
 }

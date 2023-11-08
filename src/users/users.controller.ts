@@ -20,8 +20,14 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('refresh-token')
+  @Get('refresh-tokens')
   async refreshToken(@UserID() userId: string) {
-    return this.usersService.refreshToken(userId)
+    return this.usersService.refreshTokens(userId)
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('whoami')
+  async whoami(@UserID() userId: string) {
+    return this.usersService.whoami(userId)
   }
 }

@@ -22,7 +22,34 @@ export class AuthService {
     return bcrypt.compare(password, hash)
   }
 
-  async createToken(userId: string): Promise<string> {
-    return await this.jwtService.signAsync({ userId })
+  async createTokens(userId: string) {
+    const accessExpiresIn = 60 * 60
+    const accessToken = await this.jwtService.signAsync(
+      { userId },
+      {
+        secret: process.env.ACCESS_SECRET,
+        expiresIn: accessExpiresIn,
+      },
+    )
+
+    const refreshExpiresIn = 60 * 60 * 24 * 14
+    const refreshToken = await this.jwtService.signAsync(
+      { userId },
+      {
+        secret: process.env.ACCESS_SECRET,
+        expiresIn: refreshExpiresIn,
+      },
+    )
+
+    return {
+      accessToken: {
+        token: accessToken,
+        expiration: Date.now() + accessExpiresIn * 1000,
+      },
+      refreshToken: {
+        token: refreshToken,
+        expiration: Date.now() + refreshExpiresIn * 1000,
+      },
+    }
   }
 }

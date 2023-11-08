@@ -17,7 +17,7 @@ export class PostsService {
   ) {}
 
   async create(createPostDto: CreatePostDto, userId: string) {
-    const user = await this.userModel.findById(userId)
+    const user = await this.userModel.findById(userId).exec()
     if (!user)
       throw new UnauthorizedException('You have to be logged in to create post')
 
@@ -36,13 +36,17 @@ export class PostsService {
       throw new BadRequestException('Author not valid id')
     }
 
-    return this.postModel.find({
-      ...(ingredients?.length > 0 && {
-        ingredients: { $all: ingredients.map((item) => item.toLowerCase()) },
-      }),
-      ...(authorId !== undefined && {
-        author: new Types.ObjectId(authorId),
-      }),
-    })
+    const posts = await this.postModel
+      .find({
+        ...(ingredients?.length > 0 && {
+          ingredients: { $all: ingredients.map((item) => item.toLowerCase()) },
+        }),
+        ...(authorId !== undefined && {
+          author: new Types.ObjectId(authorId),
+        }),
+      })
+      .exec()
+
+    return { posts }
   }
 }

@@ -5,6 +5,9 @@ import { MongooseModule } from '@nestjs/mongoose'
 import { AuthModule } from '../auth/auth.module'
 import { Ingredient, IngredientSchema } from '../schemas/ingredient.schema'
 import { User, UserSchema } from '../schemas/user.schema'
+import 'dotenv/config'
+import * as process from 'process'
+import { JwtModule } from '@nestjs/jwt'
 
 @Module({
   imports: [
@@ -13,6 +16,9 @@ import { User, UserSchema } from '../schemas/user.schema'
     ]),
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     AuthModule,
+    JwtModule.register({
+      secret: process.env.ACCESS_SECRET,
+    }),
   ],
   providers: [IngredientsService],
   controllers: [IngredientsController],
