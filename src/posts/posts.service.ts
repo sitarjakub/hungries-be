@@ -16,21 +16,6 @@ export class PostsService {
     @InjectModel(User.name) private userModel: Model<User>,
   ) {}
 
-  async create(createPostDto: CreatePostDto, userId: string) {
-    const user = await this.userModel.findById(userId).exec()
-    if (!user)
-      throw new UnauthorizedException('You have to be logged in to create post')
-
-    const createdPost = new this.postModel({
-      ...createPostDto,
-      author: user,
-      likes: [],
-      comments: [],
-    })
-
-    return await createdPost.save()
-  }
-
   async get(ingredients?: string[], authorId?: string) {
     if (authorId !== undefined && !Types.ObjectId.isValid(authorId)) {
       throw new BadRequestException('Author not valid id')
@@ -48,6 +33,21 @@ export class PostsService {
       .exec()
 
     return { posts }
+  }
+
+  async create(createPostDto: CreatePostDto, userId: string) {
+    const user = await this.userModel.findById(userId).exec()
+    if (!user)
+      throw new UnauthorizedException('You have to be logged in to create post')
+
+    const createdPost = new this.postModel({
+      ...createPostDto,
+      author: user,
+      likes: [],
+      comments: [],
+    })
+
+    return await createdPost.save()
   }
 
   async delete(postId: string, userId: string) {

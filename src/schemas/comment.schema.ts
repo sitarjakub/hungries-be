@@ -1,13 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
-import mongoose, { HydratedDocument } from 'mongoose'
-import { User } from './user.schema'
+import mongoose, { HydratedDocument, Types } from 'mongoose'
 
 export type CommentDocument = HydratedDocument<Comment>
 
 @Schema()
 export class Comment {
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  author: User
+  author: Types.ObjectId
 
   @Prop()
   content: string
