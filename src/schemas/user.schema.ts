@@ -5,17 +5,20 @@ export type UserDocument = HydratedDocument<User>
 
 @Schema()
 export class User {
-  @Prop()
+  @Prop({ required: true })
   email: string
 
-  @Prop()
+  @Prop({ required: true })
   password: string
 
-  @Prop()
+  @Prop({ required: true })
   displayName: string
 
-  @Prop()
+  @Prop({ required: true })
   posts: string[]
+
+  @Prop()
+  profilePic: string
 }
 
 export const UserSchema = SchemaFactory.createForClass(User)

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  StreamableFile,
   UnauthorizedException,
 } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
@@ -10,6 +11,9 @@ import { Model } from 'mongoose'
 import { CreateUserDto } from './dto/create-user.dto'
 import { AuthService } from '../auth/auth.service'
 import { LoginDto } from './dto/login.dto'
+import { createReadStream, createWriteStream } from 'fs'
+import * as fs from 'fs'
+import { join } from 'path'
 
 @Injectable()
 export class UsersService {
@@ -66,5 +70,37 @@ export class UsersService {
     const user = await this.userModel.findById(userId)
     if (!user) throw new BadRequestException(`User ${userId} not found`)
     return user
+  }
+
+  async uploadProfilePic(userId: string, file: Express.Multer.File) {
+    const path = `${__dirname}/../../public/storage/users`
+
+    if (!fs.existsSync(path)) {
+      fs.mkdirSync(path, { recursive: true })
+    }
+
+    const fileName = `${userId}.${file.originalname.split('.').at(-1)}`
+    const ws = createWriteStream(`${path}/${fileName}`)
+    ws.write(file.buffer)
+
+    return this.userModel.findByIdAndUpdate(
+      userId,
+      {
+        profilePic: fileName,
+      },
+      { new: true },
+    )
+  }
+
+  async getProfilePic(userId: string) {
+    const user = await this.userModel.findById(userId)
+    if (!user) throw new BadRequestException('User not found')
+    if (!user.profilePic)
+      throw new BadRequestException("User doesn't have a profile picture")
+
+    const file = createReadStream(
+      join(process.cwd(), `public/storage/users/${user.profilePic}`),
+    )
+    return new StreamableFile(file)
   }
 }

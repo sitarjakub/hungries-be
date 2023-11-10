@@ -1,9 +1,20 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  StreamableFile,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common'
 import { UsersService } from './users.service'
 import { CreateUserDto } from './dto/create-user.dto'
 import { LoginDto } from './dto/login.dto'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
+import { FileInterceptor } from '@nestjs/platform-express'
 
 @Controller('users')
 export class UsersController {
@@ -29,5 +40,19 @@ export class UsersController {
   @Get('whoami')
   async whoami(@UserID() userId: string) {
     return this.usersService.whoami(userId)
+  }
+
+  @Post('profile-picture')
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('upload'))
+  uploadFile(
+    @UserID() userId: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.usersService.uploadProfilePic(userId, file)
+  }
+  @Get(':id/profile-picture')
+  getFile(@Param('id') userId: string): Promise<StreamableFile> {
+    return this.usersService.getProfilePic(userId)
   }
 }
