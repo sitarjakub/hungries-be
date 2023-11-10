@@ -39,4 +39,10 @@ export class PostsController {
       authorId,
     )
   }
+
+  @UseGuards(AuthGuard)
+  @Post(':id/like')
+  async like(@Param('id') postId: string, @UserID() userId: string) {
+    return this.postsService.like(postId, userId)
+  }
 }

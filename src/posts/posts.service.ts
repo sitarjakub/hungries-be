@@ -59,4 +59,23 @@ export class PostsService {
 
     return post.deleteOne()
   }
+
+  async like(postId: string, userId: string) {
+    const post = await this.postModel.findById(postId)
+    const objectUserId = new Types.ObjectId(userId)
+
+    return this.postModel.findByIdAndUpdate(
+      postId,
+      {
+        ...(post.likes.includes(objectUserId)
+          ? {
+              $pull: { likes: userId },
+            }
+          : {
+              $push: { likes: userId },
+            }),
+      },
+      { new: true },
+    )
+  }
 }
