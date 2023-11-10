@@ -6,23 +6,29 @@ export type PostDocument = HydratedDocument<Post>
 
 @Schema()
 export class Post {
-  @Prop()
+  @Prop({ required: true })
   name: string
 
   @Prop()
   description: string
 
-  @Prop()
+  @Prop({ required: true })
   ingredients: string[]
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
+  @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'User' })
   author: Types.ObjectId
 
-  @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }] })
+  @Prop({
+    required: true,
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  })
   likes: Types.ObjectId[]
 
-  @Prop({ type: [CommentSchema] })
+  @Prop({ required: true, type: [CommentSchema] })
   comments: Comment
+
+  @Prop()
+  picture: string
 }
 
 export const PostSchema = SchemaFactory.createForClass(Post)

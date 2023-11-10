@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  StreamableFile,
   UnauthorizedException,
 } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
@@ -8,6 +9,9 @@ import { Model, Types } from 'mongoose'
 import { Post } from '../schemas/post.schema'
 import { CreatePostDto } from './dto/create-post.dto'
 import { User } from '../schemas/user.schema'
+import * as fs from 'fs'
+import { createReadStream, createWriteStream } from 'fs'
+import { join } from 'path'
 
 @Injectable()
 export class PostsService {
@@ -77,5 +81,47 @@ export class PostsService {
       },
       { new: true },
     )
+  }
+
+  async uploadPostPic(
+    postId: string,
+    userId: string,
+    file: Express.Multer.File,
+  ) {
+    console.log(file)
+
+    const post = await this.postModel.findById(postId)
+    if (post.author.toString() !== userId)
+      throw new UnauthorizedException("You're not the author")
+
+    const path = `${__dirname}/../../public/storage/posts`
+
+    if (!fs.existsSync(path)) {
+      fs.mkdirSync(path, { recursive: true })
+    }
+
+    const fileName = `${postId}.${file.originalname.split('.').at(-1)}`
+    const ws = createWriteStream(`${path}/${fileName}`)
+    ws.write(file.buffer)
+
+    return this.postModel.findByIdAndUpdate(
+      postId,
+      {
+        picture: fileName,
+      },
+      { new: true },
+    )
+  }
+
+  async getPostPic(postId: string) {
+    const post = await this.postModel.findById(postId)
+    if (!post) throw new BadRequestException('Post not found')
+    if (!post.picture)
+      throw new BadRequestException("Post doesn't have a picture")
+
+    const file = createReadStream(
+      join(process.cwd(), `public/storage/posts/${post.picture}`),
+    )
+    return new StreamableFile(file)
   }
 }

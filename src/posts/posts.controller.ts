@@ -6,12 +6,15 @@ import {
   Param,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common'
 import { PostsService } from './posts.service'
 import { CreatePostDto } from './dto/create-post.dto'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
+import { FileInterceptor } from '@nestjs/platform-express'
 
 @Controller('posts')
 export class PostsController {
@@ -44,5 +47,21 @@ export class PostsController {
   @Post(':id/like')
   async like(@Param('id') postId: string, @UserID() userId: string) {
     return this.postsService.like(postId, userId)
+  }
+
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('upload'))
+  @Post(':id/picture')
+  async uploadPicture(
+    @Param('id') postId: string,
+    @UserID() userId: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.postsService.uploadPostPic(postId, userId, file)
+  }
+
+  @Get(':id/picture')
+  async getPicture(@Param('id') postId: string) {
+    return this.postsService.getPostPic(postId)
   }
 }
