@@ -103,4 +103,13 @@ export class UsersService {
     )
     return new StreamableFile(file)
   }
+
+  async getUserBrief(userId: string) {
+    const user = await this.userModel.findById(userId)
+    if (!user) throw new BadRequestException('User not found')
+    return {
+      displayName: user.displayName,
+      profilePic: user.profilePic,
+    }
+  }
 }

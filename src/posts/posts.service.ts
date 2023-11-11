@@ -88,8 +88,6 @@ export class PostsService {
     userId: string,
     file: Express.Multer.File,
   ) {
-    console.log(file)
-
     const post = await this.postModel.findById(postId)
     if (post.author.toString() !== userId)
       throw new UnauthorizedException("You're not the author")

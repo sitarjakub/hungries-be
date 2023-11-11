@@ -1,6 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import mongoose, { HydratedDocument, Types } from 'mongoose'
-import { Comment, CommentSchema } from './comment.schema'
 
 export type PostDocument = HydratedDocument<Post>
 
@@ -24,8 +23,11 @@ export class Post {
   })
   likes: Types.ObjectId[]
 
-  @Prop({ required: true, type: [CommentSchema] })
-  comments: Comment
+  @Prop({
+    required: true,
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }],
+  })
+  comments: Types.ObjectId[]
 
   @Prop()
   picture: string

@@ -8,6 +8,9 @@ export class Comment {
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
   author: Types.ObjectId
 
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Post' })
+  post: Types.ObjectId
+
   @Prop()
   content: string
 }

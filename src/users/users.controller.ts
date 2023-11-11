@@ -55,4 +55,9 @@ export class UsersController {
   getFile(@Param('id') userId: string): Promise<StreamableFile> {
     return this.usersService.getProfilePic(userId)
   }
+
+  @Get(':id')
+  getUserBrief(@Param('id') userId: string) {
+    return this.usersService.getUserBrief(userId)
+  }
 }

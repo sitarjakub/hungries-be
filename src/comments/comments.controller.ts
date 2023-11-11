@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common'
 import { CommentsService } from './comments.service'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
@@ -15,5 +15,10 @@ export class CommentsController {
     @UserID() userId: string,
   ) {
     return this.commentsService.create(createCommentDto, postId, userId)
+  }
+
+  @Get(':id/comments')
+  async getPostComments(@Param('id') postId: string) {
+    return this.commentsService.getPostComments(postId)
   }
 }

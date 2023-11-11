@@ -2,7 +2,6 @@ import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Post } from '../schemas/post.schema'
 import { Model } from 'mongoose'
-import { User } from '../schemas/user.schema'
 import { Comment } from '../schemas/comment.schema'
 import { CreateCommentDto } from './dto/create-comment.dto'
 
@@ -11,27 +10,30 @@ export class CommentsService {
   constructor(
     @InjectModel(Comment.name) private commentModel: Model<Comment>,
     @InjectModel(Post.name) private postModel: Model<Post>,
-    @InjectModel(User.name) private userModel: Model<User>,
   ) {}
 
+  async getPostComments(postId: string) {
+    const post = await this.postModel.findById(postId)
+    return this.commentModel.find({ _id: { $in: post.comments } })
+  }
   async create(
     createCommentDto: CreateCommentDto,
     postId: string,
     userId: string,
   ) {
-    const comment = new this.commentModel({
+    const post = await this.postModel.findById(postId)
+    if (!post) throw new BadRequestException('Post not found')
+
+    const createdComment = new this.commentModel({
       ...createCommentDto,
       author: userId,
+      post: postId,
     })
+    const comment = await createdComment.save()
 
-    await this.postModel
-      .findByIdAndUpdate(postId, {
-        $push: { comments: comment },
-      })
-      .catch(() => {
-        throw new BadRequestException('Post not found')
-      })
-
+    await this.postModel.findByIdAndUpdate(postId, {
+      $push: { comments: comment._id },
+    })
     return comment
   }
 }
