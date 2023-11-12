@@ -14,6 +14,7 @@ import { LoginDto } from './dto/login.dto'
 import { createReadStream, createWriteStream } from 'fs'
 import * as fs from 'fs'
 import { join } from 'path'
+import { RefreshTokensDto } from './dto/refresh-tokens.dto'
 
 @Injectable()
 export class UsersService {
@@ -61,9 +62,11 @@ export class UsersService {
     return { user, accessToken, refreshToken }
   }
 
-  async refreshTokens(userId: string) {
-    const token = await this.authService.createTokens(userId)
-    return { token }
+  async refreshTokens(refreshTokensDto: RefreshTokensDto) {
+    const { accessToken, refreshToken } = await this.authService.refreshTokens(
+      refreshTokensDto.refreshToken,
+    )
+    return { accessToken, refreshToken }
   }
 
   async whoami(userId: string) {

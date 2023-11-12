@@ -15,6 +15,7 @@ import { LoginDto } from './dto/login.dto'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
 import { FileInterceptor } from '@nestjs/platform-express'
+import { RefreshTokensDto } from './dto/refresh-tokens.dto'
 
 @Controller('users')
 export class UsersController {
@@ -30,10 +31,9 @@ export class UsersController {
     return this.usersService.login(loginDto)
   }
 
-  @UseGuards(AuthGuard)
-  @Get('refresh-tokens')
-  async refreshToken(@UserID() userId: string) {
-    return this.usersService.refreshTokens(userId)
+  @Post('refresh-tokens')
+  async refreshToken(@Body() refreshTokensDto: RefreshTokensDto) {
+    return this.usersService.refreshTokens(refreshTokensDto)
   }
 
   @UseGuards(AuthGuard)

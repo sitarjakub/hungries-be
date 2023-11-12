@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common'
+import {
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common'
 import * as bcrypt from 'bcrypt'
 import 'dotenv/config'
 import * as process from 'process'
@@ -36,7 +40,7 @@ export class AuthService {
     const refreshToken = await this.jwtService.signAsync(
       { userId },
       {
-        secret: process.env.ACCESS_SECRET,
+        secret: process.env.REFRESH_SECRET,
         expiresIn: refreshExpiresIn,
       },
     )
@@ -50,6 +54,23 @@ export class AuthService {
         token: refreshToken,
         expiration: Date.now() + refreshExpiresIn * 1000,
       },
+    }
+  }
+
+  async refreshTokens(refreshToken: string) {
+    const checkPayload = (payload: { [key: string]: unknown }) => {
+      if (!payload.userId) throw new UnauthorizedException()
+    }
+
+    try {
+      const payload = await this.jwtService.verifyAsync(refreshToken, {
+        secret: process.env.REFRESH_SECRET,
+      })
+      checkPayload(payload)
+
+      return this.createTokens(payload.userId)
+    } catch {
+      throw new UnauthorizedException()
     }
   }
 }
