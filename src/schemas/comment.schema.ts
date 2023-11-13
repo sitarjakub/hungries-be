@@ -16,6 +16,9 @@ export class Comment {
 
   @Prop()
   content: string
+
+  @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }] })
+  likes: Types.ObjectId[]
 }
 
 export const CommentSchema = SchemaFactory.createForClass(Comment)

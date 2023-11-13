@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Post } from '../schemas/post.schema'
-import { Model } from 'mongoose'
+import { Model, Types } from 'mongoose'
 import { Comment } from '../schemas/comment.schema'
 import { CreateCommentDto } from './dto/create-comment.dto'
 
@@ -36,5 +36,22 @@ export class CommentsService {
       $push: { comments: comment._id },
     })
     return comment
+  }
+
+  async like(commentId: string, userId: string) {
+    const comment = await this.commentModel.findById(commentId)
+    return this.commentModel.findByIdAndUpdate(
+      commentId,
+      {
+        ...(comment.likes && comment.likes.includes(new Types.ObjectId(userId))
+          ? {
+              $pull: { likes: userId },
+            }
+          : {
+              $push: { likes: userId },
+            }),
+      },
+      { new: true },
+    )
   }
 }
