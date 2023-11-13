@@ -28,6 +28,7 @@ export class CommentsService {
       ...createCommentDto,
       author: userId,
       post: postId,
+      createdAt: Date.now(),
     })
     const comment = await createdComment.save()
 

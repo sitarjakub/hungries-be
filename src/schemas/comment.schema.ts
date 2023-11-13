@@ -5,6 +5,9 @@ export type CommentDocument = HydratedDocument<Comment>
 
 @Schema()
 export class Comment {
+  @Prop({ required: true })
+  createdAt: number
+
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
   author: Types.ObjectId
 

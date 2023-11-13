@@ -6,6 +6,9 @@ export type PostDocument = HydratedDocument<Post>
 @Schema()
 export class Post {
   @Prop({ required: true })
+  createdAt: number
+
+  @Prop({ required: true })
   name: string
 
   @Prop()

@@ -38,6 +38,7 @@ export class UsersService {
       password: hashedPassword,
       displayName: createUserDto.displayName,
       posts: [],
+      createdAt: Date.now(),
     })
     const user = await createdUser.save()
     const { accessToken, refreshToken } = await this.authService.createTokens(

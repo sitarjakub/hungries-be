@@ -49,6 +49,7 @@ export class PostsService {
       author: user,
       likes: [],
       comments: [],
+      createdAt: Date.now(),
     })
 
     return await createdPost.save()
