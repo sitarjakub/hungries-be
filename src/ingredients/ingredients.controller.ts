@@ -17,7 +17,7 @@ export class IngredientsController {
   }
 
   @Get()
-  async find(@Query('filter') filter?: string) {
-    return this.ingredientsService.find(filter)
+  async find(@Query('filter') filter?: string, @Query('limit') limit?: string) {
+    return this.ingredientsService.find(filter, parseInt(limit))
   }
 }
