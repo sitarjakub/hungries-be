@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Post } from '../schemas/post.schema'
 import { Model, Types } from 'mongoose'
@@ -40,6 +44,7 @@ export class CommentsService {
 
   async like(commentId: string, userId: string) {
     const comment = await this.commentModel.findById(commentId)
+    if (!comment) throw new BadRequestException('Comment not found')
     return this.commentModel.findByIdAndUpdate(
       commentId,
       {
@@ -53,5 +58,14 @@ export class CommentsService {
       },
       { new: true },
     )
+  }
+
+  async delete(commentId: string, userId: string) {
+    const comment = await this.commentModel.findById(commentId)
+    if (!comment) throw new BadRequestException('Comment not found')
+    if (comment.author.toString() !== userId)
+      throw new UnauthorizedException('You are not the author')
+
+    return this.commentModel.findByIdAndDelete(commentId)
   }
 }

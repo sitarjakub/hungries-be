@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common'
 import { CommentsService } from './comments.service'
 import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
@@ -26,5 +34,11 @@ export class CommentsController {
   @Post('comments/:id/like')
   async likeComment(@Param('id') commentId: string, @UserID() userId: string) {
     return this.commentsService.like(commentId, userId)
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('comments/:id')
+  async delete(@Param('id') commentId: string, @UserID() userId: string) {
+    return this.commentsService.delete(commentId, userId)
   }
 }
