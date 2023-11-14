@@ -29,7 +29,8 @@
     "fs": "^0.0.1-security",
     "mongoose": "^8.0.0",
     "reflect-metadata": "^0.1.13",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "uniqolor": "^1.1.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",

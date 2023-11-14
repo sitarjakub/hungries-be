@@ -3,27 +3,11 @@ import { InjectModel } from '@nestjs/mongoose'
 import { Model, Types } from 'mongoose'
 import { Tag } from '../schemas/tag.schema'
 import { CreateTagDto } from './dto/create-tag.dto'
+import * as uniqolor from 'uniqolor'
 
 @Injectable()
 export class TagsService {
   constructor(@InjectModel(Tag.name) private tagModel: Model<Tag>) {}
-
-  private generateRandomLightColorHex() {
-    const componentToHex = (c: number) => {
-      const hex = c.toString(16)
-      return hex.length == 1 ? '0' + hex : hex
-    }
-
-    const red = Math.floor(Math.random() * 150) + 100
-    const green = Math.floor(Math.random() * 150) + 100
-    const blue = Math.floor(Math.random() * 150) + 100
-
-    const redHex = componentToHex(red)
-    const greenHex = componentToHex(green)
-    const blueHex = componentToHex(blue)
-
-    return `#${redHex}${greenHex}${blueHex}`
-  }
 
   async create(createTagDto: CreateTagDto, userId: string) {
     const ingredients = await this.tagModel
@@ -34,10 +18,22 @@ export class TagsService {
 
     const createdTag = new this.tagModel({
       ...createTagDto,
-      color: this.generateRandomLightColorHex(),
+      color: uniqolor(createTagDto.name, { lightness: 70 }).color,
       author: new Types.ObjectId(userId),
     })
 
     return createdTag.save()
+  }
+
+  async get(filter?: string, limit?: number) {
+    return this.tagModel
+      .find({
+        ...(filter &&
+          filter !== '' && {
+            name: { $regex: filter, $options: 'i' },
+          }),
+      })
+      .limit(limit ?? 5)
+      .exec()
   }
 }
