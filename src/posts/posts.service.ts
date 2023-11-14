@@ -40,13 +40,9 @@ export class PostsService {
   }
 
   async create(createPostDto: CreatePostDto, userId: string) {
-    const user = await this.userModel.findById(userId).exec()
-    if (!user)
-      throw new UnauthorizedException('You have to be logged in to create post')
-
     const createdPost = new this.postModel({
       ...createPostDto,
-      author: user,
+      author: new Types.ObjectId(userId),
       likes: [],
       comments: [],
       createdAt: Date.now(),
