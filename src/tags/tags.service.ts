@@ -4,10 +4,14 @@ import { Model, Types } from 'mongoose'
 import { Tag } from '../schemas/tag.schema'
 import { CreateTagDto } from './dto/create-tag.dto'
 import * as uniqolor from 'uniqolor'
+import { Post } from '../schemas/post.schema'
 
 @Injectable()
 export class TagsService {
-  constructor(@InjectModel(Tag.name) private tagModel: Model<Tag>) {}
+  constructor(
+    @InjectModel(Tag.name) private tagModel: Model<Tag>,
+    @InjectModel(Post.name) private postModel: Model<Post>,
+  ) {}
 
   async create(createTagDto: CreateTagDto, userId: string) {
     const ingredients = await this.tagModel
@@ -35,5 +39,18 @@ export class TagsService {
       })
       .limit(limit ?? 5)
       .exec()
+  }
+
+  async getPostTags(postId: string) {
+    const post = await this.postModel.findById(postId)
+    if (!post) throw new BadRequestException('Post not found')
+
+    const tags: Tag[] = []
+    for (const tagId of post.tags) {
+      const tag = await this.tagModel.findById(tagId)
+      tag !== undefined && tags.push(tag)
+    }
+
+    return tags
   }
 }

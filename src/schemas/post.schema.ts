@@ -32,6 +32,12 @@ export class Post {
   })
   comments: Types.ObjectId[]
 
+  @Prop({
+    required: true,
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tag' }],
+  })
+  tags: Types.ObjectId[]
+
   @Prop()
   picture: string
 }
