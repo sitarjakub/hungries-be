@@ -40,6 +40,9 @@ export class Post {
 
   @Prop()
   picture: string
+
+  @Prop({ required: true })
+  verified: boolean
 }
 
 export const PostSchema = SchemaFactory.createForClass(Post)

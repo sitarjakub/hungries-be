@@ -40,12 +40,14 @@ export class PostsService {
   }
 
   async create(createPostDto: CreatePostDto, userId: string) {
+    const author = await this.userModel.findById(userId)
     const createdPost = new this.postModel({
       ...createPostDto,
       author: new Types.ObjectId(userId),
       likes: [],
       comments: [],
       createdAt: Date.now(),
+      verified: author.verified ?? false,
     })
 
     return await createdPost.save()

@@ -112,8 +112,10 @@ export class UsersService {
     const user = await this.userModel.findById(userId)
     if (!user) throw new BadRequestException('User not found')
     return {
+      _id: user._id,
       displayName: user.displayName,
       profilePic: user.profilePic,
+      verified: user.verified,
     }
   }
 }

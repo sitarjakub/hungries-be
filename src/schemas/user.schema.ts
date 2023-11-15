@@ -22,6 +22,9 @@ export class User {
 
   @Prop()
   profilePic: string
+
+  @Prop({ required: true })
+  verified: boolean
 }
 
 export const UserSchema = SchemaFactory.createForClass(User)
