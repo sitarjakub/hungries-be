@@ -9,9 +9,9 @@ import { Model, Types } from 'mongoose'
 import { Post } from '../schemas/post.schema'
 import { CreatePostDto } from './dto/create-post.dto'
 import { User } from '../schemas/user.schema'
-import * as fs from 'fs'
-import { createReadStream, createWriteStream } from 'fs'
+import { createReadStream } from 'fs'
 import { join } from 'path'
+import { Sharp } from 'sharp'
 
 @Injectable()
 export class PostsService {
@@ -83,24 +83,19 @@ export class PostsService {
     )
   }
 
-  async uploadPostPic(
-    postId: string,
-    userId: string,
-    file: Express.Multer.File,
-  ) {
+  async uploadPostPic(postId: string, userId: string, file: Sharp) {
     const post = await this.postModel.findById(postId)
     if (post.author.toString() !== userId)
       throw new UnauthorizedException("You're not the author")
 
     const path = `${__dirname}/../../public/storage/posts`
+    const fileName = `${postId}.webp`
 
-    if (!fs.existsSync(path)) {
-      fs.mkdirSync(path, { recursive: true })
+    try {
+      await file.toFile(`${path}/${fileName}`)
+    } catch (e) {
+      throw new BadRequestException('Error while saving the file')
     }
-
-    const fileName = `${postId}.${file.originalname.split('.').at(-1)}`
-    const ws = createWriteStream(`${path}/${fileName}`)
-    ws.write(file.buffer)
 
     return this.postModel.findByIdAndUpdate(
       postId,

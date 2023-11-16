@@ -11,10 +11,10 @@ import { Model } from 'mongoose'
 import { CreateUserDto } from './dto/create-user.dto'
 import { AuthService } from '../auth/auth.service'
 import { LoginDto } from './dto/login.dto'
-import { createReadStream, createWriteStream } from 'fs'
-import * as fs from 'fs'
+import { createReadStream } from 'fs'
 import { join } from 'path'
 import { RefreshTokensDto } from './dto/refresh-tokens.dto'
+import { Sharp } from 'sharp'
 
 @Injectable()
 export class UsersService {
@@ -76,16 +76,15 @@ export class UsersService {
     return user
   }
 
-  async uploadProfilePic(userId: string, file: Express.Multer.File) {
+  async uploadProfilePic(userId: string, file: Sharp) {
     const path = `${__dirname}/../../public/storage/users`
+    const fileName = `${userId}.webp`
 
-    if (!fs.existsSync(path)) {
-      fs.mkdirSync(path, { recursive: true })
+    try {
+      await file.toFile(`${path}/${fileName}`)
+    } catch (e) {
+      throw new InternalServerErrorException('Error while saving the file')
     }
-
-    const fileName = `${userId}.${file.originalname.split('.').at(-1)}`
-    const ws = createWriteStream(`${path}/${fileName}`)
-    ws.write(file.buffer)
 
     return this.userModel.findByIdAndUpdate(
       userId,
