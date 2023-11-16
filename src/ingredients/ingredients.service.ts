@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model, Types } from 'mongoose'
 import { Ingredient } from '../schemas/ingredient.schema'
@@ -11,8 +11,14 @@ export class IngredientsService {
   ) {}
 
   async create(createIngredientDto: CreateIngredientDto, userId: string) {
+    const ingredient = await this.ingredientModel
+      .find({ value: createIngredientDto.value.toLowerCase() })
+      .exec()
+    if (ingredient.length > 0)
+      throw new BadRequestException('Ingredient already exists')
+
     const createdPost = new this.ingredientModel({
-      ...createIngredientDto,
+      value: createIngredientDto.value.toLowerCase(),
       author: new Types.ObjectId(userId),
     })
 
