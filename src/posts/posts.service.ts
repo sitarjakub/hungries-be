@@ -34,6 +34,7 @@ export class PostsService {
           author: new Types.ObjectId(authorId),
         }),
       })
+      .sort({ likes: -1 })
       .exec()
 
     return { posts }
