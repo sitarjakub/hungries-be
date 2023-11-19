@@ -8,11 +8,16 @@ import { User, UserSchema } from '../schemas/user.schema'
 import 'dotenv/config'
 import * as process from 'process'
 import { JwtModule } from '@nestjs/jwt'
+import { Comment, CommentSchema } from '../schemas/comment.schema'
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Post.name, schema: PostSchema }]),
-    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+    MongooseModule.forFeature([
+      { name: Post.name, schema: PostSchema },
+      { name: User.name, schema: UserSchema },
+      { name: Comment.name, schema: CommentSchema },
+    ]),
+    MongooseModule.forFeature([]),
     AuthModule,
     JwtModule.register({
       secret: process.env.ACCESS_SECRET,

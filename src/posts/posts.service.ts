@@ -9,15 +9,18 @@ import { Model, Types } from 'mongoose'
 import { Post } from '../schemas/post.schema'
 import { CreatePostDto } from './dto/create-post.dto'
 import { User } from '../schemas/user.schema'
+import { Comment } from '../schemas/comment.schema'
 import { createReadStream } from 'fs'
 import { join } from 'path'
 import { Sharp } from 'sharp'
+import * as fs from 'fs'
 
 @Injectable()
 export class PostsService {
   constructor(
     @InjectModel(Post.name) private postModel: Model<Post>,
     @InjectModel(User.name) private userModel: Model<User>,
+    @InjectModel(Comment.name) private commentModel: Model<Comment>,
   ) {}
 
   async get(ingredients?: string[], authorId?: string) {
@@ -60,6 +63,23 @@ export class PostsService {
     if (!post) throw new BadRequestException(`Post ${postId} not found`)
     if (post.author.toString() !== userId)
       throw new UnauthorizedException('You are not the author')
+
+    if (post.picture) {
+      const filePath = `${__dirname}/../../public/storage/posts/${post.picture}`
+      fs.access(filePath, fs.constants.F_OK, (err) => {
+        if (!err) {
+          fs.unlink(filePath, (unlinkErr) => {
+            if (unlinkErr) {
+              console.error('Error while deleting file', unlinkErr)
+            }
+          })
+        }
+      })
+    }
+
+    if (post.comments && post.comments.length > 0) {
+      await this.commentModel.deleteMany({ _id: { $in: post.comments } })
+    }
 
     return post.deleteOne()
   }

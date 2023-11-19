@@ -66,6 +66,9 @@ export class CommentsService {
     if (comment.author.toString() !== userId)
       throw new UnauthorizedException('You are not the author')
 
+    await this.postModel.findByIdAndUpdate(comment.post, {
+      $pull: { comments: comment._id },
+    })
     return this.commentModel.findByIdAndDelete(commentId)
   }
 }
