@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
-import { HydratedDocument } from 'mongoose'
+import mongoose, { HydratedDocument, Types } from 'mongoose'
 
 export type UserDocument = HydratedDocument<User>
 
@@ -25,6 +25,18 @@ export class User {
 
   @Prop({ required: true })
   verified: boolean
+
+  @Prop({
+    required: true,
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  })
+  followers: Types.ObjectId[]
+
+  @Prop({
+    required: true,
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  })
+  following: Types.ObjectId[]
 }
 
 export const UserSchema = SchemaFactory.createForClass(User)

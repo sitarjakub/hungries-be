@@ -115,6 +115,9 @@ export class UsersService {
       displayName: user.displayName,
       profilePic: user.profilePic,
       verified: user.verified,
+      postsCount: user.posts.length,
+      followers: user.followers.length,
+      following: user.following.length,
     }
   }
 }

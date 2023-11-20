@@ -54,6 +54,10 @@ export class PostsService {
       verified: author.verified ?? false,
     })
 
+    await this.userModel.findByIdAndUpdate(userId, {
+      $push: { posts: createdPost._id },
+    })
+
     return await createdPost.save()
   }
 
@@ -80,6 +84,10 @@ export class PostsService {
     if (post.comments && post.comments.length > 0) {
       await this.commentModel.deleteMany({ _id: { $in: post.comments } })
     }
+
+    await this.userModel.findByIdAndUpdate(userId, {
+      $pull: { posts: postId },
+    })
 
     return post.deleteOne()
   }
