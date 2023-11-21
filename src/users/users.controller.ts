@@ -59,4 +59,10 @@ export class UsersController {
   getUserBrief(@Param('id') userId: string) {
     return this.usersService.getUserBrief(userId)
   }
+
+  @Post(':id/follow')
+  @UseGuards(AuthGuard)
+  followUser(@UserID() userId: string, @Param('id') followId: string) {
+    return this.usersService.followUser(userId, followId)
+  }
 }

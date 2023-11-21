@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { User } from '../schemas/user.schema'
-import { Model } from 'mongoose'
+import { Model, Types } from 'mongoose'
 import { CreateUserDto } from './dto/create-user.dto'
 import { AuthService } from '../auth/auth.service'
 import { LoginDto } from './dto/login.dto'
@@ -116,8 +116,34 @@ export class UsersService {
       profilePic: user.profilePic,
       verified: user.verified,
       postsCount: user.posts.length,
-      followers: user.followers.length,
-      following: user.following.length,
+      followers: user.followers,
+      following: user.following,
     }
+  }
+
+  async followUser(userId: string, userToFollowId: string) {
+    const user = await this.userModel.findById(userId)
+    await this.userModel.findByIdAndUpdate(userToFollowId, {
+      ...(user.following.includes(new Types.ObjectId(userToFollowId))
+        ? {
+            $pull: { followers: userId },
+          }
+        : {
+            $push: { followers: userId },
+          }),
+    })
+    return this.userModel.findByIdAndUpdate(
+      userId,
+      {
+        ...(user.following.includes(new Types.ObjectId(userToFollowId))
+          ? {
+              $pull: { following: userToFollowId },
+            }
+          : {
+              $push: { following: userToFollowId },
+            }),
+      },
+      { new: true },
+    )
   }
 }
