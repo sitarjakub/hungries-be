@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
-import { Model, Types } from 'mongoose'
+import { Model, PipelineStage, Types } from 'mongoose'
 import { Post } from '../schemas/post.schema'
 import { CreatePostDto } from './dto/create-post.dto'
 import { User } from '../schemas/user.schema'
@@ -28,18 +28,37 @@ export class PostsService {
       throw new BadRequestException('Author not valid id')
     }
 
-    const posts = await this.postModel
-      .find({
-        ...(ingredients?.length > 0 && {
-          ingredients: { $all: ingredients.map((item) => item.toLowerCase()) },
-        }),
-        ...(authorId !== undefined && {
-          author: new Types.ObjectId(authorId),
-        }),
-      })
-      .sort({ likes: -1 })
-      .exec()
+    const pipeline: PipelineStage[] = [
+      {
+        $limit: 5,
+      },
+    ]
 
+    if (authorId) {
+      pipeline.unshift({
+        $match: { author: authorId },
+      })
+    }
+
+    if (ingredients && ingredients.length > 0) {
+      const ingredientMatchStage: PipelineStage = {
+        $addFields: {
+          matchedCount: {
+            $size: {
+              $setIntersection: ['$ingredients', ingredients],
+            },
+          },
+        },
+      }
+
+      const sortStage: PipelineStage = {
+        $sort: { matchedCount: -1 },
+      }
+
+      pipeline.push(ingredientMatchStage, sortStage)
+    }
+
+    const posts = await this.postModel.aggregate(pipeline).exec()
     return { posts }
   }
 
