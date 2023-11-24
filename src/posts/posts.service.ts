@@ -36,7 +36,7 @@ export class PostsService {
 
     if (authorId) {
       pipeline.unshift({
-        $match: { author: authorId },
+        $match: { author: new Types.ObjectId(authorId) },
       })
     }
 
