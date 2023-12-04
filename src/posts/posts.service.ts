@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  InternalServerErrorException,
   StreamableFile,
   UnauthorizedException,
 } from '@nestjs/common'
@@ -10,13 +11,18 @@ import { Post } from '../schemas/post.schema'
 import { CreatePostDto } from './dto/create-post.dto'
 import { User } from '../schemas/user.schema'
 import { Comment } from '../schemas/comment.schema'
-import { createReadStream } from 'fs'
-import { join } from 'path'
-import { Sharp } from 'sharp'
-import * as fs from 'fs'
+import { Storage } from '@google-cloud/storage'
+import 'dotenv/config'
+import * as process from 'process'
 
 @Injectable()
 export class PostsService {
+  private storage = new Storage({
+    projectId: process.env.GOOGLE_PROJECT_ID,
+    keyFilename: 'gcloud-key.json',
+  })
+  private bucket = this.storage.bucket('hungries-bucket')
+
   constructor(
     @InjectModel(Post.name) private postModel: Model<Post>,
     @InjectModel(User.name) private userModel: Model<User>,
@@ -88,16 +94,7 @@ export class PostsService {
       throw new UnauthorizedException('You are not the author')
 
     if (post.picture) {
-      const filePath = `${__dirname}/../../public/storage/posts/${post.picture}`
-      fs.access(filePath, fs.constants.F_OK, (err) => {
-        if (!err) {
-          fs.unlink(filePath, (unlinkErr) => {
-            if (unlinkErr) {
-              console.error('Error while deleting file', unlinkErr)
-            }
-          })
-        }
-      })
+      await this.bucket.file(post.picture).delete()
     }
 
     if (post.comments && post.comments.length > 0) {
@@ -130,38 +127,45 @@ export class PostsService {
     )
   }
 
-  async uploadPostPic(postId: string, userId: string, file: Sharp) {
+  async uploadPostPic(postId: string, userId: string, file: Buffer) {
     const post = await this.postModel.findById(postId)
     if (post.author.toString() !== userId)
       throw new UnauthorizedException("You're not the author")
 
-    const path = `${__dirname}/../../public/storage/posts`
-    const fileName = `${postId}.webp`
-
+    const filePath = `posts/${postId}.webp`
     try {
-      await file.toFile(`${path}/${fileName}`)
+      const blob = this.bucket.file(filePath)
+      const blobStream = blob.createWriteStream()
+
+      blobStream.on('error', (error) => {
+        throw new InternalServerErrorException(
+          error.message ?? 'Error while saving the file',
+        )
+      })
+      blobStream.end(file)
     } catch (e) {
-      throw new BadRequestException('Error while saving the file')
+      throw new InternalServerErrorException('Error while saving the file')
     }
 
     return this.postModel.findByIdAndUpdate(
       postId,
       {
-        picture: fileName,
+        picture: filePath,
       },
       { new: true },
     )
   }
 
   async getPostPic(postId: string) {
-    const post = await this.postModel.findById(postId)
-    if (!post) throw new BadRequestException('Post not found')
-    if (!post.picture)
-      throw new BadRequestException("Post doesn't have a picture")
-
-    const file = createReadStream(
-      join(process.cwd(), `public/storage/posts/${post.picture}`),
-    )
-    return new StreamableFile(file)
+    try {
+      const post = await this.postModel.findById(postId)
+      const fileRef = this.bucket.file(post.picture)
+      const file = await fileRef.download()
+      return new StreamableFile(file[0])
+    } catch (e) {
+      throw new InternalServerErrorException(
+        e.message ?? 'Error while retrieving the file',
+      )
+    }
   }
 }

@@ -11,13 +11,19 @@ import { Model, Types } from 'mongoose'
 import { CreateUserDto } from './dto/create-user.dto'
 import { AuthService } from '../auth/auth.service'
 import { LoginDto } from './dto/login.dto'
-import { createReadStream } from 'fs'
-import { join } from 'path'
 import { RefreshTokensDto } from './dto/refresh-tokens.dto'
-import { Sharp } from 'sharp'
+import { Storage } from '@google-cloud/storage'
+import 'dotenv/config'
+import * as process from 'process'
 
 @Injectable()
 export class UsersService {
+  private storage = new Storage({
+    projectId: process.env.GOOGLE_PROJECT_ID,
+    keyFilename: 'gcloud-key.json',
+  })
+  private bucket = this.storage.bucket('hungries-bucket')
+
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
     private authService: AuthService,
@@ -77,12 +83,19 @@ export class UsersService {
     return user
   }
 
-  async uploadProfilePic(userId: string, file: Sharp) {
-    const path = `${__dirname}/../../public/storage/users`
-    const fileName = `${userId}.webp`
+  async uploadProfilePic(userId: string, file: Buffer) {
+    const filePath = `users/${userId}.webp`
 
     try {
-      await file.toFile(`${path}/${fileName}`)
+      const blob = this.bucket.file(filePath)
+      const blobStream = blob.createWriteStream()
+
+      blobStream.on('error', (error) => {
+        throw new InternalServerErrorException(
+          error.message ?? 'Error while saving the file',
+        )
+      })
+      blobStream.end(file)
     } catch (e) {
       throw new InternalServerErrorException('Error while saving the file')
     }
@@ -90,22 +103,23 @@ export class UsersService {
     return this.userModel.findByIdAndUpdate(
       userId,
       {
-        profilePic: fileName,
+        profilePic: filePath,
       },
       { new: true },
     )
   }
 
   async getProfilePic(userId: string) {
-    const user = await this.userModel.findById(userId)
-    if (!user) throw new BadRequestException('User not found')
-    if (!user.profilePic)
-      throw new BadRequestException("User doesn't have a profile picture")
-
-    const file = createReadStream(
-      join(process.cwd(), `public/storage/users/${user.profilePic}`),
-    )
-    return new StreamableFile(file)
+    try {
+      const user = await this.userModel.findById(userId)
+      const fileRef = this.bucket.file(user.profilePic)
+      const file = await fileRef.download()
+      return new StreamableFile(file[0])
+    } catch (e) {
+      throw new InternalServerErrorException(
+        e.message ?? 'Error while retrieving the file',
+      )
+    }
   }
 
   async getUserBrief(userId: string) {

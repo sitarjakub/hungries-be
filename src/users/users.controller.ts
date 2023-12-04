@@ -17,7 +17,6 @@ import { UserID } from '../auth/auth.decorator'
 import { FileInterceptor } from '@nestjs/platform-express'
 import { RefreshTokensDto } from './dto/refresh-tokens.dto'
 import { ImagePipe } from '../pipes/file.pipe'
-import { Sharp } from 'sharp'
 
 @Controller('users')
 export class UsersController {
@@ -47,7 +46,7 @@ export class UsersController {
   @Post('profile-picture')
   @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('upload'))
-  uploadFile(@UserID() userId: string, @UploadedFile(ImagePipe) file: Sharp) {
+  uploadFile(@UserID() userId: string, @UploadedFile(ImagePipe) file: Buffer) {
     return this.usersService.uploadProfilePic(userId, file)
   }
   @Get(':id/profile-picture')

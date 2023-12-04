@@ -16,7 +16,6 @@ import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
 import { FileInterceptor } from '@nestjs/platform-express'
 import { ImagePipe } from '../pipes/file.pipe'
-import { Sharp } from 'sharp'
 
 @Controller('posts')
 export class PostsController {
@@ -57,7 +56,7 @@ export class PostsController {
   async uploadPicture(
     @Param('id') postId: string,
     @UserID() userId: string,
-    @UploadedFile(ImagePipe) file: Sharp,
+    @UploadedFile(ImagePipe) file: Buffer,
   ) {
     return this.postsService.uploadPostPic(postId, userId, file)
   }
