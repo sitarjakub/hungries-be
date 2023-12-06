@@ -85,17 +85,8 @@ export class UsersService {
 
   async uploadProfilePic(userId: string, file: Buffer) {
     const filePath = `users/${userId}.webp`
-
     try {
-      const blob = this.bucket.file(filePath)
-      const blobStream = blob.createWriteStream()
-
-      blobStream.on('error', (error) => {
-        throw new InternalServerErrorException(
-          error.message ?? 'Error while saving the file',
-        )
-      })
-      blobStream.end(file)
+      await this.bucket.file(filePath).save(file)
     } catch (e) {
       throw new InternalServerErrorException('Error while saving the file')
     }
