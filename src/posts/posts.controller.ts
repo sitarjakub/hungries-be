@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Put,
   Query,
   UploadedFile,
   UseGuards,
@@ -16,6 +17,7 @@ import { AuthGuard } from '../auth/auth.guard'
 import { UserID } from '../auth/auth.decorator'
 import { FileInterceptor } from '@nestjs/platform-express'
 import { ImagePipe } from '../pipes/file.pipe'
+import { UpdatePostDto } from './dto/update=post.dto'
 
 @Controller('posts')
 export class PostsController {
@@ -25,6 +27,16 @@ export class PostsController {
   @Post()
   async create(@Body() createPostDto: CreatePostDto, @UserID() userId: string) {
     return this.postsService.create(createPostDto, userId)
+  }
+
+  @UseGuards(AuthGuard)
+  @Put(':id')
+  async update(
+    @Param('id') postId: string,
+    @Body() createPostDto: UpdatePostDto,
+    @UserID() userId: string,
+  ) {
+    return this.postsService.update(postId, userId, createPostDto)
   }
 
   @UseGuards(AuthGuard)

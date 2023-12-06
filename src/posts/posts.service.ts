@@ -14,6 +14,7 @@ import { Comment } from '../schemas/comment.schema'
 import { Storage } from '@google-cloud/storage'
 import 'dotenv/config'
 import * as process from 'process'
+import { UpdatePostDto } from './dto/update=post.dto'
 
 @Injectable()
 export class PostsService {
@@ -36,7 +37,7 @@ export class PostsService {
 
     const pipeline: PipelineStage[] = [
       {
-        $limit: 5,
+        $limit: 10,
       },
     ]
 
@@ -106,6 +107,22 @@ export class PostsService {
     })
 
     return post.deleteOne()
+  }
+
+  async update(postId: string, userId: string, updatePostDto: UpdatePostDto) {
+    const post = await this.postModel.findById(postId)
+
+    if (!post) throw new BadRequestException(`Post ${postId} not found`)
+    if (post.author.toString() !== userId)
+      throw new UnauthorizedException('You are not the author')
+
+    return this.postModel.findByIdAndUpdate(
+      postId,
+      {
+        ...updatePostDto,
+      },
+      { new: true },
+    )
   }
 
   async like(postId: string, userId: string) {
