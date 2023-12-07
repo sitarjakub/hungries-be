@@ -29,6 +29,11 @@ export class PostsController {
     return this.postsService.create(createPostDto, userId)
   }
 
+  @Get(':id')
+  async getPost(@Param('id') postId: string) {
+    return this.postsService.getSinglePost(postId)
+  }
+
   @UseGuards(AuthGuard)
   @Put(':id')
   async update(

@@ -178,4 +178,12 @@ export class PostsService {
       )
     }
   }
+
+  async getSinglePost(postId: string) {
+    try {
+      return this.postModel.findById(postId)
+    } catch (e) {
+      throw new BadRequestException(e.message ?? 'Post not found')
+    }
+  }
 }
