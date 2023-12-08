@@ -22,7 +22,11 @@ export class PostsService {
     projectId: process.env.GOOGLE_PROJECT_ID,
     keyFilename: 'gcloud-key.json',
   })
-  private bucket = this.storage.bucket('hungries-bucket')
+  private bucket = this.storage.bucket(
+    process.env.ENVIROMENT === 'production'
+      ? 'hungries-bucket'
+      : 'hungries-test',
+  )
 
   constructor(
     @InjectModel(Post.name) private postModel: Model<Post>,

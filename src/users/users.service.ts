@@ -22,7 +22,11 @@ export class UsersService {
     projectId: process.env.GOOGLE_PROJECT_ID,
     keyFilename: 'gcloud-key.json',
   })
-  private bucket = this.storage.bucket('hungries-bucket')
+  private bucket = this.storage.bucket(
+    process.env.ENVIROMENT === 'production'
+      ? 'hungries-bucket'
+      : 'hungries-test',
+  )
 
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
