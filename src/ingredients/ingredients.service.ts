@@ -1,16 +1,28 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model, Types } from 'mongoose'
 import { Ingredient } from '../schemas/ingredient.schema'
 import { CreateIngredientDto } from './dto/create-ingredient.dto'
+import { User } from '../schemas/user.schema'
 
 @Injectable()
 export class IngredientsService {
   constructor(
     @InjectModel(Ingredient.name) private ingredientModel: Model<Ingredient>,
+    @InjectModel(User.name) private userModel: Model<User>,
   ) {}
 
   async create(createIngredientDto: CreateIngredientDto, userId: string) {
+    const user = await this.userModel.findById(userId)
+    if (user === null)
+      throw new UnauthorizedException('Your account was not found')
+    if (!user.verified)
+      throw new UnauthorizedException('Your account is not verified')
+
     const ingredient = await this.ingredientModel
       .find({ value: createIngredientDto.value.toLowerCase() })
       .exec()
