@@ -17,7 +17,11 @@ export class IngredientsController {
   }
 
   @Get()
-  async find(@Query('filter') filter?: string, @Query('limit') limit?: string) {
-    return this.ingredientsService.find(filter, parseInt(limit))
+  async find(
+    @Query('filter') filter?: string,
+    @Query('limit') limit?: string,
+    @Query('dontInclude') dontInclude?: string,
+  ) {
+    return this.ingredientsService.find(filter, parseInt(limit), dontInclude)
   }
 }
