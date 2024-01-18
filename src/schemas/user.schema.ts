@@ -21,7 +21,7 @@ export class User {
   posts: string[]
 
   @Prop()
-  profilePic: string
+  profilePic?: string
 
   @Prop({ required: true })
   verified: boolean

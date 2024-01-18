@@ -39,7 +39,7 @@ export class Post {
   tags: Types.ObjectId[]
 
   @Prop()
-  picture: string
+  picture?: string
 
   @Prop({ required: true })
   verified: boolean

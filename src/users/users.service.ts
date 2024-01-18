@@ -15,6 +15,7 @@ import { RefreshTokensDto } from './dto/refresh-tokens.dto'
 import { Storage } from '@google-cloud/storage'
 import 'dotenv/config'
 import * as process from 'process'
+import { Post } from '../schemas/post.schema'
 
 @Injectable()
 export class UsersService {
@@ -30,6 +31,7 @@ export class UsersService {
 
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
+    @InjectModel(Post.name) private postModel: Model<Post>,
     private authService: AuthService,
   ) {}
   async findUserByEmail(email: string) {
@@ -155,5 +157,26 @@ export class UsersService {
       },
       { new: true },
     )
+  }
+
+  async deleteAccount(userId: string) {
+    const user = await this.userModel.findById(userId)
+    if (!user) throw new BadRequestException('User not found')
+
+    if (user.profilePic !== undefined) {
+      await this.bucket.file(user.profilePic).delete()
+    }
+
+    user.posts.map(async (postId) => {
+      const post = await this.postModel.findById(postId)
+      if (post.picture !== undefined) {
+        await this.bucket.file(post.picture).delete()
+      }
+      await post.deleteOne()
+    })
+
+    await user.deleteOne()
+
+    return { message: 'User deleted' }
   }
 }

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -63,5 +64,11 @@ export class UsersController {
   @UseGuards(AuthGuard)
   followUser(@UserID() userId: string, @Param('id') followId: string) {
     return this.usersService.followUser(userId, followId)
+  }
+
+  @Delete()
+  @UseGuards(AuthGuard)
+  deleteAccount(@UserID() userId: string) {
+    return this.usersService.deleteAccount(userId)
   }
 }
