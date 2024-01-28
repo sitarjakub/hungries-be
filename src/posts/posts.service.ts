@@ -34,7 +34,7 @@ export class PostsService {
     @InjectModel(Comment.name) private commentModel: Model<Comment>,
   ) {}
 
-  async get(ingredients?: string[], authorId?: string) {
+  async get(ingredients?: string[], authorId?: string, verified?: boolean) {
     if (authorId !== undefined && !Types.ObjectId.isValid(authorId)) {
       throw new BadRequestException('Author not valid id')
     }
@@ -45,9 +45,14 @@ export class PostsService {
       },
     ]
 
-    if (authorId) {
+    if (authorId !== undefined || verified !== undefined) {
       pipeline.unshift({
-        $match: { author: new Types.ObjectId(authorId) },
+        $match: {
+          ...(authorId !== undefined && {
+            author: new Types.ObjectId(authorId),
+          }),
+          ...(verified === true && { verified }),
+        },
       })
     }
 

@@ -54,10 +54,12 @@ export class PostsController {
   async get(
     @Query('ingredients') ingredients?: string,
     @Query('author') authorId?: string,
+    @Query('verifiedOnly') verified?: string,
   ) {
     return this.postsService.get(
       ingredients !== undefined ? ingredients.split(',') : undefined,
       authorId,
+      verified === 'true',
     )
   }
 
