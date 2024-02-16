@@ -13,8 +13,8 @@ import { JwtModule } from '@nestjs/jwt'
   imports: [
     MongooseModule.forFeature([
       { name: Ingredient.name, schema: IngredientSchema },
+      { name: User.name, schema: UserSchema },
     ]),
-    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     AuthModule,
     JwtModule.register({
       secret: process.env.ACCESS_SECRET,

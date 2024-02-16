@@ -17,7 +17,6 @@ import { Comment, CommentSchema } from '../schemas/comment.schema'
       { name: User.name, schema: UserSchema },
       { name: Comment.name, schema: CommentSchema },
     ]),
-    MongooseModule.forFeature([]),
     AuthModule,
     JwtModule.register({
       secret: process.env.ACCESS_SECRET,

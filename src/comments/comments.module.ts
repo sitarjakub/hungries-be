@@ -11,8 +11,10 @@ import { Comment, CommentSchema } from '../schemas/comment.schema'
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Comment.name, schema: CommentSchema }]),
-    MongooseModule.forFeature([{ name: Post.name, schema: PostSchema }]),
+    MongooseModule.forFeature([
+      { name: Comment.name, schema: CommentSchema },
+      { name: Post.name, schema: PostSchema },
+    ]),
     AuthModule,
     JwtModule.register({
       secret: process.env.ACCESS_SECRET,
