@@ -34,48 +34,59 @@ export class PostsService {
     @InjectModel(Comment.name) private commentModel: Model<Comment>,
   ) {}
 
-  async get(ingredients?: string[], authorId?: string, verified?: boolean) {
-    if (authorId !== undefined && !Types.ObjectId.isValid(authorId)) {
-      throw new BadRequestException('Author not valid id')
+  async get(
+    page: number = 1,
+    ingredients: string[] = [],
+    authorId?: string,
+    verified?: boolean,
+    limit: number = 20,
+  ) {
+    if (authorId && !Types.ObjectId.isValid(authorId)) {
+      throw new BadRequestException('Author ID is not valid')
     }
 
-    const pipeline: PipelineStage[] = [
-      {
-        $limit: 10,
-      },
-    ]
+    const pipeline: PipelineStage[] = []
 
-    if (authorId !== undefined || verified !== undefined) {
+    if (authorId || verified !== undefined) {
       pipeline.unshift({
         $match: {
-          ...(authorId !== undefined && {
-            author: new Types.ObjectId(authorId),
-          }),
-          ...(verified === true && { verified }),
+          ...(authorId && { author: new Types.ObjectId(authorId) }),
+          ...(verified !== undefined && { verified }),
         },
       })
     }
 
-    if (ingredients && ingredients.length > 0) {
+    if (ingredients.length > 0) {
       const ingredientMatchStage: PipelineStage = {
         $addFields: {
           matchedCount: {
-            $size: {
-              $setIntersection: ['$ingredients', ingredients],
-            },
+            $size: { $setIntersection: ['$ingredients', ingredients] },
           },
         },
       }
 
-      const sortStage: PipelineStage = {
-        $sort: { matchedCount: -1 },
-      }
-
-      pipeline.push(ingredientMatchStage, sortStage)
+      pipeline.push(ingredientMatchStage, { $sort: { matchedCount: -1 } })
     }
 
-    const posts = await this.postModel.aggregate(pipeline).exec()
-    return { posts }
+    const skip = (page - 1) * limit
+
+    pipeline.push({
+      $facet: {
+        paginatedResults: [{ $skip: skip }, { $limit: limit }],
+        totalCount: [{ $count: 'count' }],
+      },
+    })
+
+    const result = await this.postModel.aggregate(pipeline).exec()
+
+    const totalPostsCount = result[0]?.totalCount[0]?.count || 0
+    const totalPage = Math.ceil(totalPostsCount / limit)
+
+    return {
+      posts: result[0]?.paginatedResults || [],
+      page,
+      totalPage,
+    }
   }
 
   async create(createPostDto: CreatePostDto, userId: string) {

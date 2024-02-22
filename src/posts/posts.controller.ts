@@ -52,14 +52,18 @@ export class PostsController {
 
   @Get()
   async get(
+    @Query('page') page?: string,
     @Query('ingredients') ingredients?: string,
     @Query('author') authorId?: string,
     @Query('verifiedOnly') verified?: string,
+    @Query('limit') limit?: string,
   ) {
     return this.postsService.get(
+      Number.isNaN(Number(page)) ? undefined : Number(page),
       ingredients !== undefined ? ingredients.split(',') : undefined,
       authorId,
       verified === 'true',
+      Number.isNaN(Number(limit)) ? undefined : Number(limit),
     )
   }
 
