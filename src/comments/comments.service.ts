@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Post } from '../schemas/post.schema'
-import { Model, Types } from 'mongoose'
+import { Model, PipelineStage, Types } from 'mongoose'
 import { Comment } from '../schemas/comment.schema'
 import { CreateCommentDto } from './dto/create-comment.dto'
 
@@ -16,9 +16,31 @@ export class CommentsService {
     @InjectModel(Post.name) private postModel: Model<Post>,
   ) {}
 
-  async getPostComments(postId: string) {
+  async getPostComments(postId: string, page: number = 1, limit: number = 20) {
     const post = await this.postModel.findById(postId)
-    return this.commentModel.find({ _id: { $in: post.comments } })
+
+    const skip = (page - 1) * limit
+    const pipeline: PipelineStage[] = [
+      {
+        $match: { _id: { $in: post.comments } },
+      },
+      {
+        $facet: {
+          paginatedResults: [{ $skip: skip }, { $limit: limit }],
+          totalCount: [{ $count: 'count' }],
+        },
+      },
+    ]
+
+    const result = await this.commentModel.aggregate(pipeline).exec()
+    const totalPostsCount = result[0]?.totalCount[0]?.count || 0
+    const totalPage = Math.ceil(totalPostsCount / limit)
+
+    return {
+      comments: result[0]?.paginatedResults || [],
+      page,
+      totalPage,
+    }
   }
   async create(
     createCommentDto: CreateCommentDto,

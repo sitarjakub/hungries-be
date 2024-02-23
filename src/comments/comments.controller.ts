@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common'
 import { CommentsService } from './comments.service'
@@ -26,8 +27,20 @@ export class CommentsController {
   }
 
   @Get('posts/:id/comments')
-  async getPostComments(@Param('id') postId: string) {
-    return this.commentsService.getPostComments(postId)
+  async getPostComments(
+    @Param('id') postId: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.commentsService.getPostComments(
+      postId,
+      page === undefined || Number.isNaN(Number(page))
+        ? undefined
+        : Number(page),
+      limit === undefined || Number.isNaN(Number(limit))
+        ? undefined
+        : Number(limit),
+    )
   }
 
   @UseGuards(AuthGuard)
