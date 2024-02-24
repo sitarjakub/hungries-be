@@ -51,7 +51,7 @@ export class PostsService {
       pipeline.unshift({
         $match: {
           ...(authorId && { author: new Types.ObjectId(authorId) }),
-          ...(verifiedOnly === true && { verifiedOnly }),
+          ...(verifiedOnly === true && { verified: true }),
         },
       })
     }
