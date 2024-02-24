@@ -38,7 +38,7 @@ export class PostsService {
     page: number = 1,
     ingredients: string[] = [],
     authorId?: string,
-    verified?: boolean,
+    verifiedOnly?: boolean,
     limit: number = 20,
   ) {
     if (authorId && !Types.ObjectId.isValid(authorId)) {
@@ -47,11 +47,11 @@ export class PostsService {
 
     const pipeline: PipelineStage[] = []
 
-    if (authorId || verified !== undefined) {
+    if (authorId || verifiedOnly !== undefined) {
       pipeline.unshift({
         $match: {
           ...(authorId && { author: new Types.ObjectId(authorId) }),
-          ...(verified !== undefined && { verified }),
+          ...(verifiedOnly === true && { verifiedOnly }),
         },
       })
     }
