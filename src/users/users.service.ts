@@ -175,7 +175,7 @@ export class UsersService {
       await post.deleteOne()
     })
 
-    await user.deleteOne()
+    await this.userModel.findByIdAndDelete(userId)
 
     return { message: 'User deleted' }
   }
